@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why Did the Title Change? – Film Titles Card Game</title>
+<style>
+  :root {
+    --bg: #14110f;
+    --panel: #1f1a17;
+    --ink: #f4ead8;
+    --muted: #b9ab94;
+    --gold: #e0b55a;
+    --good: #63c37a;
+    --bad: #e86a5d;
+    --line: #3a322b;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; min-height: 100%; }
+  body {
+    background: radial-gradient(1200px 600px at 50% -10%, #2b2119 0%, var(--bg) 60%) no-repeat, var(--bg);
+    color: var(--ink);
+    font-family: "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
+    line-height: 1.45;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wrap { max-width: 560px; margin: 0 auto; padding: 20px 16px 40px; }
+  h1, .film, .ru { font-family: Georgia, "Times New Roman", "DejaVu Serif", serif; }
+  .eyebrow { letter-spacing: .18em; text-transform: uppercase; font-size: 12px; color: var(--gold); margin: 0 0 8px; }
+  h1 { font-size: 30px; line-height: 1.15; margin: 0 0 12px; }
+  p.lead { color: var(--muted); margin: 0 0 20px; }
+  .btn {
+    display: block; width: 100%; border: 0; cursor: pointer;
+    background: var(--gold); color: #21170a; font-weight: 700; font-size: 17px;
+    padding: 15px 18px; border-radius: 12px; min-height: 52px;
+  }
+  .btn:active { transform: translateY(1px); }
+  .btn:focus-visible, .opt:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+  .screen[hidden] { display: none; }
+
+  .progress { display: flex; gap: 6px; margin: 4px 0 16px; }
+  .progress span { flex: 1; height: 6px; border-radius: 3px; background: var(--line); }
+  .progress span.done { background: var(--gold); }
+  .progress span.ok { background: var(--good); }
+  .progress span.ko { background: var(--bad); }
+  .meta { display: flex; justify-content: space-between; color: var(--muted); font-size: 14px; margin-bottom: 10px; }
+
+  .card {
+    background: linear-gradient(160deg, #2a221d, var(--panel));
+    border: 1px solid var(--line); border-radius: 18px;
+    padding: 22px 18px; margin-bottom: 16px; text-align: center;
+    box-shadow: 0 10px 30px rgba(0,0,0,.35);
+  }
+  .label { font-size: 11px; letter-spacing: .16em; text-transform: uppercase; color: var(--muted); margin: 0 0 4px; }
+  .film { font-size: 25px; margin: 0 0 14px; }
+  .arrow { color: var(--gold); font-size: 22px; margin: 2px 0 10px; }
+  .ru { font-size: 30px; color: var(--gold); margin: 0; }
+  .ask { font-weight: 600; margin: 0 0 10px; }
+
+  .opts { display: grid; gap: 10px; }
+  .opt {
+    text-align: left; width: 100%; cursor: pointer;
+    background: var(--panel); color: var(--ink);
+    border: 2px solid var(--line); border-radius: 12px;
+    padding: 12px 14px; min-height: 56px; font: inherit;
+  }
+  .opt b { display: block; font-size: 16px; }
+  .opt small { color: var(--muted); font-size: 13px; }
+  .opt:active { border-color: var(--gold); }
+  .opt.correct { border-color: var(--good); background: #1b2d21; }
+  .opt.wrong { border-color: var(--bad); background: #351d1a; }
+  .opt:disabled { cursor: default; }
+  .opt:disabled:not(.correct):not(.wrong) { opacity: .5; }
+
+  .fb { margin-top: 14px; padding: 14px; border-radius: 12px; background: var(--panel); border-left: 5px solid var(--gold); }
+  .fb.ok { border-left-color: var(--good); }
+  .fb.ko { border-left-color: var(--bad); }
+  .fb strong { display: block; margin-bottom: 4px; }
+  .fb .next { margin-top: 12px; }
+
+  .score { font-family: Georgia, serif; font-size: 64px; color: var(--gold); margin: 6px 0; text-align: center; }
+  .review { list-style: none; padding: 0; margin: 18px 0; display: grid; gap: 8px; }
+  .review li { background: var(--panel); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 14px; }
+  .review li b { font-size: 15px; }
+  .tag { display: inline-block; font-size: 12px; padding: 2px 8px; border-radius: 99px; margin-left: 6px; }
+  .tag.ok { background: #1b2d21; color: var(--good); }
+  .tag.ko { background: #351d1a; color: var(--bad); }
+  .hint { color: var(--muted); font-size: 13px; text-align: center; margin-top: 10px; }
+  @media (prefers-reduced-motion: no-preference) {
+    .card { animation: pop .25s ease-out; }
+    @keyframes pop { from { opacity: 0; transform: translateY(8px) scale(.98); } to { opacity: 1; transform: none; } }
+  }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <section id="intro" class="screen">
+    <p class="eyebrow">Specifics of Film Titles</p>
+    <h1>Why did the title change?</h1>
+    <p class="lead">Five English titles, five Russian releases. For each card, pick the reason that best explains why the Russian title is not a literal translation.</p>
+    <button class="btn" id="start">Deal the cards</button>
+    <p class="hint">5 cards · about 3 minutes · some categories can appear more than once</p>
+  </section>
+
+  <section id="play" class="screen" hidden>
+    <div class="progress" id="progress" aria-hidden="true"></div>
+    <div class="meta"><span id="count">Card 1 of 5</span><span id="live">Score: 0</span></div>
+    <div class="card" id="card">
+      <p class="label">English title</p>
+      <p class="film" id="en"></p>
+      <div class="arrow" aria-hidden="true">&#8595;</div>
+      <p class="label">Russian release</p>
+      <p class="ru" id="ru"></p>
+    </div>
+    <p class="ask">Which problem made the title change?</p>
+    <div class="opts" id="opts"></div>
+    <div id="fb" aria-live="polite"></div>
+  </section>
+
+  <section id="end" class="screen" hidden>
+    <p class="eyebrow">Final result</p>
+    <h1 id="verdict">Well played</h1>
+    <div class="score" id="final">0/5</div>
+    <ul class="review" id="review"></ul>
+    <p class="lead" style="text-align:center">The question is never whether a title is correct, but which function was sacrificed.</p>
+    <button class="btn" id="again">Play again</button>
+  </section>
+
+</main>
+
+<script>
+(function () {
+  var CATS = [
+    { id: "wordplay",  name: "Wordplay",                  desc: "Form is meaning: the pun is replaced, explained or dropped" },
+    { id: "culture",   name: "Culture-specific reference", desc: "National markers are treated as negotiable" },
+    { id: "marketing", name: "Marketing and franchise logic", desc: "The title is a catalogue position, not a translation" },
+    { id: "emotion",   name: "Emotional resonance",       desc: "A word with more gravity beats the neutral equivalent" }
+  ];
+
+  var CARDS = [
+    { en: "Fast & Furious", ru: "«Форсаж»", cat: "marketing",
+      why: "«Forsazh» is the afterburner of a jet engine: one technical noun carries speed and power, fits a poster, and the numeral marks the franchise slot. Functional domestication." },
+    { en: "The Hangover", ru: "«Мальчишник в Вегасе»", cat: "wordplay",
+      why: "The consequence (a hangover) is replaced by the event and its setting (a bachelor party in Las Vegas). The original joke is dropped, but the promise of mayhem is kept." },
+    { en: "Captain America: The Winter Soldier", ru: "«Первый мститель: Другая война»", cat: "culture",
+      why: "The ethnonym disappears: a national reference that reads as a genre marker at home reads as a political claim abroad. De-politicisation." },
+    { en: "Watchmen", ru: "«Хранители»", cat: "emotion",
+      why: "«Guardians» was chosen over a neutral «Сторожа». We gain gravitas for an epic and lose the irony. Register elevation." },
+    { en: "Blade Runner", ru: "«Бегущий по лезвию»", cat: "emotion",
+      why: "A calque that keeps the opacity of the English and intensifies it: Russian supplies a poetic image the original doesn't quite have." }
+  ];
+
+  function $(id) { return document.getElementById(id); }
+  function catName(id) { for (var i = 0; i < CATS.length; i++) if (CATS[i].id === id) return CATS[i].name; return id; }
+  function shuffle(a) {
+    a = a.slice();
+    for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)); var t = a[i]; a[i] = a[j]; a[j] = t; }
+    return a;
+  }
+  function show(id) {
+    ["intro", "play", "end"].forEach(function (s) { $(s).hidden = (s !== id); });
+    window.scrollTo(0, 0);
+  }
+
+  var deck, idx, score, results, locked;
+
+  function start() {
+    deck = shuffle(CARDS); idx = 0; score = 0; results = [];
+    show("play"); render();
+  }
+
+  function renderProgress() {
+    var html = "";
+    for (var i = 0; i < deck.length; i++) {
+      var c = i < results.length ? (results[i].ok ? "ok" : "ko") : (i === idx ? "done" : "");
+      html += '<span class="' + c + '"></span>';
+    }
+    $("progress").innerHTML = html;
+  }
+
+  function render() {
+    var c = deck[idx]; locked = false;
+    $("en").textContent = c.en;
+    $("ru").textContent = c.ru;
+    $("count").textContent = "Card " + (idx + 1) + " of " + deck.length;
+    $("live").textContent = "Score: " + score;
+    $("fb").innerHTML = "";
+    var card = $("card"); card.style.animation = "none"; void card.offsetWidth; card.style.animation = "";
+    var box = $("opts"); box.innerHTML = "";
+    CATS.forEach(function (cat) {
+      var b = document.createElement("button");
+      b.className = "opt"; b.type = "button"; b.dataset.id = cat.id;
+      b.innerHTML = "<b></b><small></small>";
+      b.firstChild.textContent = cat.name;
+      b.lastChild.textContent = cat.desc;
+      b.addEventListener("click", function () { answer(cat.id); });
+      box.appendChild(b);
+    });
+    renderProgress();
+  }
+
+  function answer(id) {
+    if (locked) return; locked = true;
+    var c = deck[idx], ok = (id === c.cat);
+    if (ok) score++;
+    results.push({ card: c, ok: ok, picked: id });
+    Array.prototype.forEach.call($("opts").children, function (b) {
+      b.disabled = true;
+      if (b.dataset.id === c.cat) b.classList.add("correct");
+      else if (b.dataset.id === id) b.classList.add("wrong");
+    });
+    $("live").textContent = "Score: " + score;
+    renderProgress();
+    var last = idx === deck.length - 1;
+    var fb = document.createElement("div");
+    fb.className = "fb " + (ok ? "ok" : "ko");
+    var s = document.createElement("strong");
+    s.textContent = ok ? "Correct!" : "Not quite. The answer is: " + catName(c.cat);
+    var p = document.createElement("div"); p.textContent = c.why;
+    var n = document.createElement("button");
+    n.className = "btn next"; n.type = "button"; n.textContent = last ? "See my result" : "Next card";
+    n.addEventListener("click", function () { if (last) finish(); else { idx++; render(); window.scrollTo(0, 0); } });
+    fb.appendChild(s); fb.appendChild(p); fb.appendChild(n);
+    $("fb").appendChild(fb);
+    n.focus({ preventScroll: true });
+    fb.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  function finish() {
+    var total = deck.length;
+    $("final").textContent = score + "/" + total;
+    $("verdict").textContent = score === total ? "Perfect distribution!" : score >= 3 ? "Well played" : "The distributor won this round";
+    var ul = $("review"); ul.innerHTML = "";
+    results.forEach(function (r) {
+      var li = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = r.card.en;
+      var t = document.createElement("span"); t.className = "tag " + (r.ok ? "ok" : "ko");
+      t.textContent = r.ok ? "correct" : "you chose: " + catName(r.picked);
+      var d = document.createElement("div"); d.style.color = "var(--muted)";
+      d.textContent = r.card.ru + " → " + catName(r.card.cat);
+      li.appendChild(b); li.appendChild(t); li.appendChild(d);
+      ul.appendChild(li);
+    });
+    show("end");
+  }
+
+  $("start").addEventListener("click", start);
+  $("again").addEventListener("click", start);
+})();
+</script>
+</body>
+</html>
